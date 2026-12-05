@@ -17,7 +17,7 @@ async def game_start(lobby_id: str) -> dict:
     pokemon_2 = pokemon_schemas.Pokemon(pokemon_repository.create_pokemon())
 
     first_to_move = pokemon_controller.first_to_move(pokemon_1, pokemon_2)
-    await game_repository.update_pokemons(lobby_id, pokemon_1, pokemon_2, first_to_move)
+    await game_repository.start_game(lobby_id, pokemon_1, pokemon_2, first_to_move)
 
     return {
         "message" : "Игра начата",

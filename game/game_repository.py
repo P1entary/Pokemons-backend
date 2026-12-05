@@ -6,7 +6,7 @@ lobbies = lobby_repository.lobbies
 
 
 
-async def update_pokemons(lobby_id: str, pokemon_1: Pokemon, pokemon_2: Pokemon, move: bool) -> bool:
+async def start_game(lobby_id: str, pokemon_1: Pokemon, pokemon_2: Pokemon, move: bool) -> bool:
     try:
         lobbies[lobby_id]['player_one']['pokemon'] = pokemon_1
         lobbies[lobby_id]['player_two']['pokemon'] = pokemon_2
@@ -17,6 +17,7 @@ async def update_pokemons(lobby_id: str, pokemon_1: Pokemon, pokemon_2: Pokemon,
             lobbies[lobby_id]['current_move'] = 'player_two'
 
         lobbies[lobby_id]['is_started'] = True
+        lobbies[lobby_id]['winner'] = None
 
         return True
     except KeyError:
