@@ -6,12 +6,6 @@ from fastapi import HTTPException
 
 
 async def game_start(lobby_id: str) -> dict:
-    lobby = await game_repository.get_lobby(lobby_id)
-    if lobby == None:
-        raise HTTPException(status_code=400, detail="Такого лобби не существует")
-    if lobby["lobby_is_full"] == False:
-        raise HTTPException(status_code=400, detail="Не хватает игроков")
-    
 
     pokemon_1 = pokemon_schemas.Pokemon(pokemon_repository.create_pokemon())
     pokemon_2 = pokemon_schemas.Pokemon(pokemon_repository.create_pokemon())
@@ -27,11 +21,18 @@ async def game_start(lobby_id: str) -> dict:
 
 
 
+async def game_leave(lobby_id: str, player_id: str) -> dict:
+    await game_repository.player_leave(lobby_id, player_id)
+    return {"message" : "Игрок покинул лобби"}
+
+
+
 async def game_action(lobby_id: str, action: str, player_id: str) -> dict:
+
     lobby = await game_repository.get_lobby(lobby_id)
-    if lobby == None:
-        raise HTTPException(status_code=400, detail="Такого лобби не существует")
-    if lobby['winner'] != None:
+    if lobby['is_gaming'] == None:
+        raise HTTPException(status_code=400, detail="Игра еще не начата")
+    if lobby['is_gaming'] == 1:
         raise HTTPException(status_code=400, detail="Игра уже закончена")
     
     
@@ -49,9 +50,11 @@ async def game_action(lobby_id: str, action: str, player_id: str) -> dict:
     match action:
         case "attack":
             pokemon_controller.attack(this, other)
+
+            # конец игры
             is_end = pokemon_controller.is_alive(other)
             if not is_end:
-                lobby['winner'] = move
+                await game_repository.end_game(lobby_id, move)
                 return {'message' : f'Игра закончена. Победил {move}'}
             game_repository.next_move(lobby_id)
             
@@ -79,7 +82,7 @@ async def game_status(lobby_id: str) -> dict:
     
     return {
         "message" : "Вся сводка информации",
-        "is_started" : lobby['is_started'],
+        "is_gaming" : lobby['is_gaming'],
         "current_move" : lobby['current_move'],
         "winner" : lobby['winner'],
         "player_one" : player_one_pokemon,

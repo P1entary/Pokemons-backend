@@ -3,13 +3,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from game import game_router
 from lobby import lobby_router
 
-app = FastAPI(title="Pokemon Game")
+app = FastAPI(title="PokemonPVP")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "https://p1entary.github.io"
-    ],
+    allow_origins=["*"],
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],

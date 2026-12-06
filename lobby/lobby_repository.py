@@ -25,7 +25,7 @@ async def create_lobby() -> dict:
             "pokemon" : None
         },
         "current_move" : None,
-        "is_started" : None,
+        "is_gaming" : None,
         'winner' : None
         }})
     

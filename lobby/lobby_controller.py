@@ -9,7 +9,7 @@ async def lobby_create() -> dict:
 async def lobby_join(lobby_id: str) -> dict:
     response = await lobby_repository.join_lobby(lobby_id)
     if response == None:
-        raise HTTPException(status_code=400, detail="Не удалось подключиться к лобби по введенному id")
+        raise HTTPException(status_code=400, detail="Лобби с таким id не существует")
     else:
         return response
 
@@ -17,6 +17,6 @@ async def lobby_join(lobby_id: str) -> dict:
 async def lobby_status(lobby_id: str) -> dict:
     lobby = await lobby_repository.lobby_status(lobby_id=lobby_id)
     if lobby == None:
-        raise HTTPException(status_code=400, detail="Не удалось проверить статус данного лобби")
+        raise HTTPException(status_code=400, detail="Лобби с таким id не существует")
     else:
         return lobby 
